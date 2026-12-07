@@ -1,6 +1,9 @@
 import pygame
 import sys
 import helpers as game
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 
 # hard coding some variables
 block_size=90
@@ -168,7 +171,7 @@ class Button : # very handy
         self.button_bgRect=pygame.Rect(self.x,self.y,self.w,self.h)
         self.clicked=False
         self.pressed=False
-        self.click_sound=pygame.mixer.Sound(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\audio\click-sound.mp3")
+        self.click_sound=pygame.mixer.Sound(BASE_DIR/"audio"/"click-sound.mp3")
         self.play_sound=play_sound
 
     def drawButton(self,bg_color,text_color,hover_color,hover_textColor) :
@@ -212,7 +215,7 @@ class Switch : # very handy
         self.background=pygame.Rect(self.x,self.y,self.w*2,self.h)
         self.triggered=False
         self.state=state
-        self.click_sound=pygame.mixer.Sound(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\audio\click-sound.mp3")
+        self.click_sound=pygame.mixer.Sound(BASE_DIR/"audio"/"click-sound.mp3")
         self.play_sound=play_sound
 
     def drawSwitch(self,switch_color,bg_color_on,bg_color_off) :
@@ -257,10 +260,10 @@ class GAME : # this class contains all the states of the game
         self.play_bg_sound=False # flag to help communicate between different states about whether to play the background sound
         self.play_sound_effects=False # flag to help communicate between different states about whether to play the sound effects
         # initialization
-        pygame.mixer.music.load(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\audio\2048background_sound.mp3")
-        self.gameOver_sound=pygame.mixer.Sound(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\audio\game-over-sound.wav")
-        self.win_sound=pygame.mixer.Sound(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\audio\win-sound.wav")
-        self.click_sound=pygame.mixer.Sound(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\audio\click-sound.mp3")
+        pygame.mixer.music.load(BASE_DIR/"audio"/"2048background_sound.mp3")
+        self.gameOver_sound=pygame.mixer.Sound(BASE_DIR/"audio"/"game-over-sound.wav")
+        self.win_sound=pygame.mixer.Sound(BASE_DIR/"audio"/"win-sound.wav")
+        self.click_sound=pygame.mixer.Sound(BASE_DIR/"audio"/"click-sound.mp3")
         self.color_mode='light'
         self.dark_mode_switch_state='off'
         self.sound_effects_switch_state='off'
@@ -558,7 +561,7 @@ class GAME : # this class contains all the states of the game
         a_button=Button(92,290,"A",44,44,28,self.play_sound_effects)
         s_button=Button(142,290,"S",44,44,28,self.play_sound_effects)
         d_button=Button(192,290,"D",44,44,28,self.play_sound_effects)
-        with open(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\highScore_file.txt") as highScore_file :
+        with open(BASE_DIR/"highScore_file.txt") as highScore_file :
             highScore=int(highScore_file.read())
         if not self.proceed : # check if it is a new game
             self.score=0
@@ -569,7 +572,7 @@ class GAME : # this class contains all the states of the game
         while True : # main loop
             for event in pygame.event.get() : # event loop
                 if event.type==pygame.QUIT :
-                    with open(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\highScore_file.txt","w") as highScore_file :
+                    with open(BASE_DIR/"highScore_file.txt","w") as highScore_file :
                         highScore_file.write(str(highScore))
                     pygame.quit()
                     sys.exit()
@@ -599,7 +602,7 @@ class GAME : # this class contains all the states of the game
                 if d_button.is_clicked() :
                     self.score=game.updateGrid(self.gameGrid,'d',self.score) # this function is in another file and all the basic logic
                 if newGame_button.is_clicked() :
-                    with open(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\highScore_file.txt","w") as highScore_file :
+                    with open(BASE_DIR/"highScore_file.txt","w") as highScore_file :
                         highScore_file.write(str(highScore))
                     self.gameGrid=[[0 for _ in range(4)] for _ in range(4)]
                     paint.grid = self.gameGrid
@@ -608,7 +611,7 @@ class GAME : # this class contains all the states of the game
                     pygame.mixer.music.pause()
                     return game_state
                 if Pback_button.is_clicked() :
-                    with open(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\highScore_file.txt","w") as highScore_file :
+                    with open(BASE_DIR/"highScore_file.txt","w") as highScore_file :
                         highScore_file.write(str(highScore))
                     self.gameGrid=[[0 for _ in range(4)] for _ in range(4)]
                     paint.grid = self.gameGrid
@@ -630,14 +633,14 @@ class GAME : # this class contains all the states of the game
             pygame.display.update()
             # win detection
             if game.check_winOrLose(self.gameGrid,self.proceed)=='win' : # this function is in another file
-                with open(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\highScore_file.txt","w") as highScore_file :
+                with open(BASE_DIR/"highScore_file.txt","w") as highScore_file :
                     highScore_file.write(str(highScore))
                 game_state="WIN_MENU"
                 self.proceed=False
                 pygame.mixer.music.pause()
                 return game_state
             elif game.check_winOrLose(self.gameGrid,self.proceed)=='lose' : # this function is in another file
-                with open(r"C:\Users\nilam\OneDrive\Documents\ameya\python\apps\2048\highScore_file.txt","w") as highScore_file :
+                with open(BASE_DIR/"highScore_file.txt","w") as highScore_file :
                     highScore_file.write(str(highScore))
                 game_state="GAME_OVER_MENU"
                 self.proceed=False
